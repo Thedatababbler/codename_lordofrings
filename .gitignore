@@ -1,0 +1,45 @@
+# Python / local env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.venv/
+
+# Runtime logs
+*.log
+slurm-*.out
+
+# Large data and generated outputs
+data/raw*/
+data/processed/
+outputs/
+checkpoints/
+
+# Model artifacts and binary datasets
+*.pth
+*.pt
+*.ckpt
+*.pkl
+*.npy
+*.npz
+*.mp4
+*.avi
+*.mov
+*.png
+*.jpg
+*.jpeg
+*.zip
+
+# Downloaded external weights
+external/slotformer/pretrained/
+external/slotformer/pretrained.zip
+
+# Nested cloned repositories should be vendored as plain code in the upload repo.
+external/**/.git/
+
+# Local editor / OS files
+.DS_Store
+.vscode/
+.idea/

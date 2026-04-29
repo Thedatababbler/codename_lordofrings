@@ -1,0 +1,86 @@
+# ============================================================
+# Baseline experiment on CoPhy — Qwen3-VL-32B + Qwen3-32B
+#
+# Architecture: "plan-then-render"
+#   1. M5 plans a full K-step trajectory in ONE LLM call
+#   2. M6 generates K frames INDEPENDENTLY from the same anchor
+#      (each frame gets its own synthetic control image with
+#       balls drawn at the predicted position for that timestep)
+#   → Zero recursive degradation, real object movement
+#
+# Hardware target: 8x A100 80GB
+# GPU allocation:
+#   GPU 0-1    → VLM (Qwen3-VL-32B, ~64GB bf16)
+#   GPU 2-3    → LLM (Qwen3-32B, ~64GB bf16)
+#   GPU 4      → SD 1.5 + ControlNet (canny) (~4GB fp16)
+#   GPU 5-7    → spare / overflow
+# ============================================================
+
+experiment:
+  name: "baseline_cophy_plan_render"
+  dataset: "cophy"
+  data_root: "data/processed/cophy3"
+  scenario: "ballsCF"
+  num_samples: 50
+  num_rollout_steps: 10
+  re_anchor_k: 5
+  sample_interval: 5
+  output_dir: "outputs/baseline_cophy"
+  seed: 42
+
+# ---- VLM (shared across M1, M2, M3, M6-prompt) → GPU 0-1 ----
+vlm:
+  mode: "local"
+  local:
+    model_name: "Qwen/Qwen3-VL-32B-Instruct"
+    torch_dtype: "bfloat16"
+    device_map: "auto"
+    max_memory:
+      0: "75GiB"
+      1: "75GiB"
+    attn_implementation: "flash_attention_2"
+    max_new_tokens: 4096
+    temperature: 0.1
+
+# ---- LLM for M5 (multi-step trajectory planning) → GPU 2-3 ----
+llm:
+  mode: "local"
+  local:
+    model_name: "Qwen/Qwen3-32B"
+    torch_dtype: "bfloat16"
+    device_map: "auto"
+    max_memory:
+      2: "75GiB"
+      3: "75GiB"
+    attn_implementation: "flash_attention_2"
+    max_new_tokens: 8192            # larger for multi-step trajectory JSON
+    temperature: 0.2
+
+# ---- M6: Frame Generator → GPU 4 ----
+frame_generator:
+  mode: "controlnet"
+
+  # --- SD 1.5 + ControlNet (canny) config ---
+  sd_model: "stable-diffusion-v1-5/stable-diffusion-v1-5"
+  controlnet_model: "lllyasviel/control_v11p_sd15_canny"
+  torch_dtype: "float16"
+  device: "cuda:4"
+  height: 512
+  width: 512
+
+  # Since each frame is generated independently from the clean anchor,
+  # we can use high strength to give ControlNet + text maximum authority.
+  img2img_strength: 0.80
+  controlnet_conditioning_scale: 0.70
+  guidance_scale: 7.5
+  num_inference_steps: 30
+  canny_low: 80
+  canny_high: 180
+  negative_prompt: "blurry, low quality, distorted, artifacts, watermark, text, deformed"
+
+  # --- SVD fallback config (used when mode=svd) ---
+  svd_model: "stabilityai/stable-video-diffusion-img2vid-xt"
+  svd_guidance_scale: 7.5
+  svd_num_inference_steps: 25
+  svd_height: 576
+  svd_width: 1024

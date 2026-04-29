@@ -1,0 +1,46 @@
+You are given {num_context_frames} consecutive video frames of a physics simulation. The frames are in chronological order; image 1 is the **first (earliest)** frame, image {current_frame_index} is the **last (current)** frame.
+
+Known physical attributes of the objects (from historical observations):
+{attribute_db_summary}
+
+## Instructions
+1. Identify every object visible in the images.
+2. For EACH object, estimate its **normalised position** in the LAST (current) image {current_frame_index}.
+   Normalised coordinates: x_norm 0.0 = left edge, 1.0 = right edge; y_norm 0.0 = top edge, 1.0 = bottom edge.
+3. By comparing across the {num_context_frames} frames, estimate each object's:
+   - **velocity_direction**: the direction it is moving (e.g., "rightward", "leftward and downward", or "stationary").
+   - **velocity_magnitude**: qualitative speed ("zero", "slow", "medium", "fast").
+4. Describe spatial relationships (edges) between objects in the current frame.
+5. Describe the environment.
+
+## Output Format — valid JSON only
+{{
+  "nodes": [
+    {{
+      "id": "descriptive_id_with_color (e.g. ball_red, sphere_blue)",
+      "class": "object category (e.g., sphere, cube, cylinder)",
+      "position": {{"x": "qualitative (left | center | right)", "y": "qualitative (top | middle | bottom)"}},
+      "position_norm": {{"x": 0.50, "y": 0.50}},
+      "velocity_direction": "rightward and downward | stationary | leftward | ...",
+      "velocity_magnitude": "zero | slow | medium | fast",
+      "state": "moving | stationary | colliding | bouncing | rolling | sliding",
+      "attributes": {{... known attributes ...}}
+    }}
+  ],
+  "edges": [
+    {{
+      "from": "object_A",
+      "to": "object_B",
+      "relation": "approaching | receding | colliding | resting_on | above | beside | no_interaction",
+      "distance": "near | medium | far",
+      "estimated_time_to_contact": "imminent | 1-2 frames | 5+ frames | never"
+    }}
+  ],
+  "environment": {{
+    "surface": "surface description",
+    "friction_level": "low | medium | high",
+    "gravity_direction": "downward",
+    "slope": "slope description or none",
+    "boundaries": ["list of boundaries"]
+  }}
+}}

@@ -1,0 +1,25 @@
+Observe the following video frame sequence and identify the **observable physical rules** in this scene.
+
+Please identify:
+1. **Motion patterns**: How do objects move? What are the acceleration / deceleration patterns?
+2. **Collision rules**: How do velocities change after collisions? What is the elasticity?
+3. **Environmental effects**: How do terrain, friction, and gravity manifest?
+4. **Inter-object relationships**: How do mass differences influence motion outcomes?
+
+Output in the following JSON format:
+{
+  "scene_rules": [
+    {
+      "rule_id": "R001",
+      "rule_type": "friction | collision | gravity | inertia | momentum",
+      "description": "natural-language description of the rule",
+      "trigger_condition": "when does this rule apply",
+      "expected_effect": "expected physical effect",
+      "evidence": "which frames provide evidence for this rule",
+      "confidence": 0.0
+    }
+  ]
+}
+
+The frame sequence below contains {N} frames:
+[IMAGE SEQUENCE]

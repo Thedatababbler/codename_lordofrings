@@ -1,0 +1,14 @@
+Given this evolved scene graph, write an EXTREMELY short Stable Diffusion prompt (MAXIMUM 40 words, one sentence).
+
+{scene_graph}
+
+Rules:
+- List EVERY ball: "[color] ball at [position]" separated by commas
+- Position = two words only (e.g. "top-center", "bottom-left", "mid-right")
+- Add "moving [direction]" only for non-stationary balls
+- End with the surface type (e.g. "on checkerboard surface")
+- NO extra description, NO full sentences, NO background detail
+
+Example: "red ball at mid-center, blue ball at top-right moving right, green ball at bottom-left moving right, on checkerboard surface"
+
+Output ONLY the prompt, nothing else:

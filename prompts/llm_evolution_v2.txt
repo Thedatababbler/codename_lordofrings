@@ -1,0 +1,60 @@
+You are a physics simulator. Given the current scene state with **normalised coordinates** [0,1], predict the EXACT state at the next frame.
+
+## Current Scene Graph (frame {t})
+{scene_graph_json}
+
+{collision_events}
+
+## Physics Rules
+{physics_rules}
+
+## Step-by-step computation (you MUST show your work)
+
+For EACH object, compute the next-frame position:
+
+1. **Identify state**: Is the object moving or stationary?
+2. **Compute velocity vector**: From the object's velocity_direction and speed, estimate (vx, vy) in normalised units per frame.
+   - "fast" ≈ 0.04–0.06/frame, "medium" ≈ 0.02–0.03/frame, "slow" ≈ 0.005–0.015/frame, "zero" = 0.
+   - Direction mapping: "rightward" → vx>0, "leftward" → vx<0, "downward" → vy>0, "upward" → vy<0.
+   - For compound directions like "rightward and downward", split equally: vx = speed * 0.707, vy = speed * 0.707.
+3. **Check boundary collision**: If new_x < 0.05 or new_x > 0.95, reverse vx. If new_y < 0.05 or new_y > 0.95, reverse vy. Clamp position to [0.05, 0.95].
+4. **Apply friction**: Multiply speed by {friction_factor} each frame (1.0 = no friction).
+5. **Compute new position**: new_x = old_x + vx, new_y = old_y + vy.
+
+## Output — valid JSON only
+{{
+  "reasoning": {{
+    "per_object": [
+      {{
+        "id": "ball_red",
+        "old_pos": [0.50, 0.50],
+        "velocity": [0.03, -0.02],
+        "boundary_hit": false,
+        "new_pos": [0.53, 0.48],
+        "note": "moving rightward and upward, no collision"
+      }}
+    ]
+  }},
+  "next_scene_graph": {{
+    "frame_id": {t_next},
+    "nodes": [
+      {{
+        "id": "ball_red",
+        "position_norm": {{"x": 0.53, "y": 0.48}},
+        "velocity_direction": "rightward and upward",
+        "velocity_magnitude": "medium",
+        "speed_norm": 0.036,
+        "state": "moving",
+        "attributes": {{}}
+      }}
+    ],
+    "edges": [...],
+    "environment": {{...}}
+  }}
+}}
+
+CRITICAL:
+- position_norm values MUST be numbers in [0.05, 0.95], NOT strings.
+- speed_norm is the scalar speed in normalised units per frame.
+- Show your arithmetic in the "reasoning.per_object" section.
+- If a collision was detected between two objects (listed above), apply momentum exchange: heavier object deflects less.

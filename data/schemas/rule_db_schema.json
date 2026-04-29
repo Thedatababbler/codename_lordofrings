@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RuleDB",
+  "description": "Physics rule database combining universal rules and scene-specific rules.",
+  "type": "object",
+  "properties": {
+    "universal_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule_id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "formula": { "type": "string" },
+          "trigger": { "type": "string" },
+          "constraint_type": {
+            "type": "string",
+            "enum": ["conservation", "ordering", "direction", "magnitude", "boundary"]
+          }
+        },
+        "required": ["rule_id", "name", "description", "trigger", "constraint_type"]
+      }
+    },
+    "scene_specific_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule_id": { "type": "string" },
+          "rule_type": {
+            "type": "string",
+            "enum": ["friction", "collision", "gravity", "inertia", "momentum", "other"]
+          },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "trigger_condition": { "type": "string" },
+          "expected_effect": { "type": "string" },
+          "evidence": { "type": "string" },
+          "evidence_frames": { "type": "array", "items": { "type": "integer" } },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "required": ["rule_id", "name", "description", "confidence"]
+      }
+    }
+  },
+  "required": ["universal_rules", "scene_specific_rules"]
+}

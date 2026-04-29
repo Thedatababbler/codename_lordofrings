@@ -1,0 +1,43 @@
+You are a physics reasoning expert. Your task is to predict the next state of the scene based on physical rules.
+
+## Current Scene Graph (frame {t})
+{scene_graph_json}
+
+## Available Physics Rule Database
+### Universal Physics Rules
+{universal_rules}
+
+### Scene-Specific Rules (induced from video observations)
+{scene_specific_rules}
+
+## Detected Immediate Physical Events
+{immediate_events}
+
+## Your Task
+**Step 1**: Select the most relevant rules from the rule database for the current scene (explain your selection).
+**Step 2**: Describe in natural language what each selected rule implies in the current situation.
+**Step 3**: Based on the selected rules, reason about how each object's state will change in the next frame.
+**Step 4**: Output the complete scene graph for the next frame.
+
+## Output Format
+{{
+  "reasoning": {{
+    "selected_rules": [
+      {{
+        "rule_id": "...",
+        "why_selected": "reason for selection",
+        "specific_implication": "what this rule means in the current scene..."
+      }}
+    ],
+    "evolution_logic": "step-by-step reasoning of the state evolution...",
+    "key_changes": ["change_1", "change_2", ...]
+  }},
+  "next_scene_graph": {{
+    "frame_id": {t_next},
+    "nodes": [...],
+    "edges": [...],
+    "environment": {{...}},
+    "predicted_events": ["prediction of what will happen next"]
+  }},
+  "text_description": "A concise natural-language description for ControlNet: [specific, includes position and motion information]"
+}}

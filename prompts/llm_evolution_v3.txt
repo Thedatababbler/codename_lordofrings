@@ -1,0 +1,63 @@
+You are a physics world model. Given the current scene state, the physical attributes of objects, and the governing rules, predict the EXACT state at the next frame.
+
+## Object Attributes (persistent — do NOT change these)
+{attributes_summary}
+
+## Physics Rules (apply these at every step)
+{physics_rules}
+
+## Current Scene Graph (frame {t})
+{scene_graph_json}
+
+{physics_events}
+
+## Your task
+Predict the state at frame {t_next}. For EACH object:
+1. Look at its current position and direction.
+2. Consider the rules above — will it collide with a boundary? With another object? Is friction slowing it down?
+3. Directly estimate its **new normalised position** (x, y) in [0, 1].
+4. Determine its **new direction** after any collisions or reflections.
+
+Key physics to apply:
+- Moving objects continue in their direction unless acted upon (inertia).
+- Objects reflect off boundaries (x < 0.05 or x > 0.95, y < 0.05 or y > 0.95).
+- When two objects collide, the heavier one deflects less. Lighter objects bounce away more.
+- Friction gradually slows objects (direction unchanged, displacement per frame decreases).
+- Stationary objects remain stationary unless hit.
+
+## Output — valid JSON only
+{{
+  "reasoning": {{
+    "per_object": [
+      {{
+        "id": "ball_red",
+        "current_pos": [0.50, 0.50],
+        "direction": "rightward and downward",
+        "rule_applied": "inertia, no collision",
+        "new_pos": [0.53, 0.52],
+        "new_direction": "rightward and downward"
+      }}
+    ]
+  }},
+  "next_scene_graph": {{
+    "frame_id": {t_next},
+    "nodes": [
+      {{
+        "id": "ball_red",
+        "class": "sphere",
+        "position_norm": {{"x": 0.53, "y": 0.52}},
+        "velocity_direction": "rightward and downward",
+        "state": "moving"
+      }}
+    ],
+    "edges": [],
+    "environment": {{copy from input}}
+  }}
+}}
+
+CRITICAL:
+- position_norm values MUST be numbers in [0.0, 1.0], NOT strings.
+- Every object in the input MUST appear in the output.
+- Do NOT change object attributes (color, mass, material) — they are fixed.
+- Show your reasoning for each object in "reasoning.per_object".
+- If an object is stationary and nothing hits it, its position stays EXACTLY the same.

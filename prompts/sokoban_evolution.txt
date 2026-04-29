@@ -1,0 +1,68 @@
+You are a Sokoban game engine. Given the current board state and the player's action, predict the EXACT next board state.
+
+## Current State (step {t})
+{scene_graph_json}
+
+## Action to execute: {action}
+
+## Sokoban Rules (you MUST follow ALL rules exactly)
+1. **Movement**: The player moves exactly 1 cell in the action direction (up=row-1, down=row+1, left=col-1, right=col+1).
+2. **Wall blocking**: If the destination cell is a wall, the player does NOT move. Nothing changes.
+3. **Push**: If the destination cell has a box, check the cell BEHIND the box (same direction):
+   - If that cell is empty (floor or target) → the box moves 1 cell, and the player moves into the box's old position.
+   - If that cell is a wall or another box → the push is BLOCKED. Nothing moves.
+4. **Only 1 box per push**: You can never push 2 boxes at once.
+5. **Conservation**: Every box that is NOT pushed stays in its EXACT same position. No exceptions.
+6. **State update**: A box on a target position has state "on_target". Otherwise "free". Player state is always "active".
+
+## Step-by-step reasoning (you MUST show your work)
+1. Read the player's current position (row, col).
+2. Compute the target cell: (row + dr, col + dc) based on the action.
+3. Check: is target cell a wall? → BLOCKED, state unchanged.
+4. Check: is target cell a box?
+   - YES → compute behind cell (box_row + dr, box_col + dc). Is behind cell wall or box? → BLOCKED. Otherwise → PUSH.
+   - NO → player simply moves.
+5. List each object's new position explicitly.
+
+## Output — valid JSON only
+{{
+  "reasoning": {{
+    "player_pos": [{player_row}, {player_col}],
+    "action": "{action}",
+    "target_cell": [target_row, target_col],
+    "target_cell_content": "empty | wall | box_id",
+    "push_blocked": false,
+    "result": "move | push | blocked",
+    "changes": [
+      {{"id": "player", "from": [r1, c1], "to": [r2, c2]}},
+      {{"id": "box_X", "from": [r1, c1], "to": [r2, c2]}}
+    ]
+  }},
+  "next_scene_graph": {{
+    "frame_id": {t_next},
+    "nodes": [
+      {{
+        "id": "player",
+        "class": "player",
+        "position_grid": {{"row": 3, "col": 5}},
+        "position_norm": {{"x": 0.55, "y": 0.35}},
+        "state": "active"
+      }},
+      {{
+        "id": "box_0",
+        "class": "box",
+        "position_grid": {{"row": 4, "col": 5}},
+        "position_norm": {{"x": 0.55, "y": 0.45}},
+        "state": "free"
+      }}
+    ],
+    "environment": {{copy from input}}
+  }}
+}}
+
+CRITICAL:
+- position_grid uses integer (row, col). Row 0 = top, Col 0 = left.
+- position_norm: x = (col + 0.5) / {grid_cols}, y = (row + 0.5) / {grid_rows}. Both in [0, 1].
+- Every box in the input MUST appear in the output with correct position.
+- If the action is blocked, the output state MUST be identical to the input state.
+- Do NOT invent new objects or remove existing ones.

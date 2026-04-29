@@ -1,0 +1,22 @@
+# Experiment configuration for LLM Rule World Model
+
+rollout:
+  num_rollout_steps: 20       # number of future frames to generate
+  re_anchor_interval: 5       # K: re-anchor every K steps (recommended: 5)
+  frame_sample_interval: 5    # sampling interval for M1 attribute estimation
+
+evaluation:
+  metrics:
+    - "momentum_violation_rate"
+    - "position_mse"
+    - "collision_direction_accuracy"
+    - "fid"
+    - "phys_score"
+  eval_steps: [1, 5, 10, 20]  # steps at which to evaluate
+
+output:
+  save_dir: "outputs/"
+  save_generated_frames: true
+  save_scene_graphs: true
+  save_reasoning_logs: true
+  log_level: "INFO"

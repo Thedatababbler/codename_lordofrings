@@ -1,0 +1,84 @@
+{
+  "universal_rules": [
+    {
+      "rule_id": "U001",
+      "name": "momentum_conservation",
+      "description": "Total momentum is conserved before and after a collision (ignoring friction).",
+      "formula": "m1*v1 + m2*v2 = m1*v1' + m2*v2'",
+      "trigger": "any_collision",
+      "constraint_type": "conservation"
+    },
+    {
+      "rule_id": "U002",
+      "name": "inertia_mass_proportional",
+      "description": "Greater mass leads to smaller change in velocity upon collision or force application.",
+      "formula": "F = m*a => a = F/m",
+      "trigger": "collision_or_force_applied",
+      "constraint_type": "ordering"
+    },
+    {
+      "rule_id": "U003",
+      "name": "elastic_collision_velocity",
+      "description": "In elastic collisions, both momentum and kinetic energy are conserved. The lighter object rebounds faster.",
+      "formula": "v1' = ((m1-m2)/(m1+m2))*v1 + (2*m2/(m1+m2))*v2",
+      "trigger": "elastic_collision",
+      "constraint_type": "magnitude"
+    },
+    {
+      "rule_id": "U004",
+      "name": "boundary_reflection",
+      "description": "An object hitting a rigid boundary reverses its velocity component perpendicular to the boundary, with magnitude reduced by restitution coefficient.",
+      "formula": "v_perp' = -e * v_perp",
+      "trigger": "near_boundary",
+      "constraint_type": "boundary"
+    },
+    {
+      "rule_id": "U005",
+      "name": "gravity_slope_acceleration",
+      "description": "On an inclined surface, gravity has a component along the slope causing acceleration downhill.",
+      "formula": "a_slope = g * sin(theta)",
+      "trigger": "object_on_slope",
+      "constraint_type": "direction"
+    },
+    {
+      "rule_id": "U006",
+      "name": "friction_deceleration",
+      "description": "Kinetic friction decelerates a moving object. Deceleration is proportional to friction coefficient and independent of velocity.",
+      "formula": "a_friction = -mu * g * cos(theta)",
+      "trigger": "object_in_motion_on_surface",
+      "constraint_type": "magnitude"
+    },
+    {
+      "rule_id": "U007",
+      "name": "energy_dissipation",
+      "description": "In inelastic collisions, kinetic energy is partially lost. Objects slow down more than elastic prediction.",
+      "formula": "KE_after < KE_before",
+      "trigger": "inelastic_collision",
+      "constraint_type": "magnitude"
+    },
+    {
+      "rule_id": "U008",
+      "name": "gravitational_free_fall",
+      "description": "Unsupported objects accelerate downward due to gravity at approximately 9.8 m/s^2.",
+      "formula": "a = g (downward)",
+      "trigger": "unsupported_object",
+      "constraint_type": "direction"
+    },
+    {
+      "rule_id": "U009",
+      "name": "angular_momentum_conservation",
+      "description": "Off-center collisions induce rotation; angular momentum is conserved in isolated systems.",
+      "formula": "L = I * omega = const",
+      "trigger": "off_center_collision",
+      "constraint_type": "conservation"
+    },
+    {
+      "rule_id": "U010",
+      "name": "stacking_stability",
+      "description": "A stack is stable when the center of mass of upper objects projects within the support polygon of the lower object.",
+      "formula": "COM_upper in support_polygon(lower)",
+      "trigger": "stacked_objects",
+      "constraint_type": "direction"
+    }
+  ]
+}

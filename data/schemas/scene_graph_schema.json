@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SceneGraph",
+  "description": "Structured scene graph with object nodes, edges, and environment info.",
+  "type": "object",
+  "properties": {
+    "frame_id": { "type": "integer" },
+    "timestamp": { "type": "number" },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "class": { "type": "string" },
+          "position": {
+            "type": "object",
+            "properties": {
+              "x": { "type": "string" },
+              "y": { "type": "string" }
+            },
+            "required": ["x", "y"]
+          },
+          "velocity_direction": { "type": "string" },
+          "velocity_magnitude": {
+            "type": "string",
+            "enum": ["zero", "slow", "medium", "fast"]
+          },
+          "state": {
+            "type": "string",
+            "enum": ["moving", "stationary", "colliding", "bouncing", "rolling", "sliding"]
+          },
+          "attributes": { "type": "object" }
+        },
+        "required": ["id", "class", "position", "velocity_direction", "velocity_magnitude", "state"]
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "relation": {
+            "type": "string",
+            "enum": ["approaching", "receding", "colliding", "resting_on", "above", "beside", "no_interaction"]
+          },
+          "distance": {
+            "type": "string",
+            "enum": ["near", "medium", "far"]
+          },
+          "estimated_time_to_contact": { "type": "string" }
+        },
+        "required": ["from", "to", "relation", "distance"]
+      }
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "surface": { "type": "string" },
+        "friction_level": { "type": "string", "enum": ["low", "medium", "high"] },
+        "gravity_direction": { "type": "string" },
+        "slope": { "type": "string" },
+        "boundaries": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "predicted_events": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": ["frame_id", "nodes", "edges", "environment"]
+}

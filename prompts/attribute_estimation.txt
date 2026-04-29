@@ -1,0 +1,39 @@
+You are a physical attribute analysis expert. I will provide you with multiple frames from a video (in chronological order). Please analyze the physical attributes of every object visible in the video.
+
+**Important guidelines**:
+1. Provide only qualitative descriptions and relative comparisons — do NOT output precise numerical values.
+2. For mass, state relative rankings (e.g., "A is heavier than B") or ordinal ranks — do NOT say "A weighs 5 kg".
+3. For terrain, describe slope direction, roughness level, and any obstacles or boundaries.
+4. If you are uncertain about an attribute, explicitly state the reason for the uncertainty.
+
+**Output the result in the following JSON format**:
+{
+  "objects": [
+    {
+      "object_id": "unique_identifier",
+      "visual_description": "brief visual appearance",
+      "attributes": {
+        "terrain": {
+          "surface_type": "e.g., wooden table",
+          "slope": "e.g., slight leftward tilt",
+          "boundary": "e.g., wall on the right side",
+          "friction_level": "low | medium | high"
+        },
+        "mass_rank": 1,
+        "mass_relative": "relative mass description",
+        "material": "e.g., rubber, wood, metal",
+        "elasticity": "low | medium | high",
+        "surface_roughness": "e.g., smooth, rough",
+        "shape": "e.g., sphere, cube, irregular",
+        "observed_deceleration": "e.g., rapid, moderate, slow",
+        "bounce_pattern": "e.g., multiple bounces with decay"
+      },
+      "confidence": 0.0,
+      "reasoning": "step-by-step reasoning for the attribute estimates"
+    }
+  ],
+  "scene_context": "overall scene description"
+}
+
+The frame sequence below contains {N} frames:
+[IMAGE SEQUENCE]

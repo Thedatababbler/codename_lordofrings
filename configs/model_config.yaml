@@ -1,0 +1,48 @@
+# Model configuration for LLM Rule World Model
+# Each module supports both "local" and "api" inference modes.
+
+vlm:
+  # VLM used by M1 (attribute estimation), M2 (rule extraction), M3 (scene graph extraction)
+  mode: "local"  # "local" or "api"
+
+  local:
+    model_name: "Qwen/Qwen2.5-VL-72B-Instruct"
+    torch_dtype: "bfloat16"
+    device_map: "auto"
+    max_new_tokens: 4096
+    temperature: 0.1
+
+  api:
+    provider: "openai"          # "openai" | "dashscope" | "together"
+    model_name: "qwen-vl-max"   # API model identifier
+    base_url: null               # custom endpoint; null = provider default
+    api_key_env: "VLM_API_KEY"  # env-var holding the key
+    max_tokens: 4096
+    temperature: 0.1
+
+llm:
+  # LLM used by M5 (scene-graph evolution)
+  mode: "api"  # "local" or "api"
+
+  local:
+    model_name: "Qwen/Qwen2.5-72B-Instruct"
+    torch_dtype: "bfloat16"
+    device_map: "auto"
+    max_new_tokens: 8192
+    temperature: 0.2
+
+  api:
+    provider: "openai"            # "openai" | "anthropic" | "together" | "deepseek"
+    model_name: "gpt-4o"
+    base_url: null
+    api_key_env: "LLM_API_KEY"
+    max_tokens: 8192
+    temperature: 0.2
+
+controlnet:
+  # M6 frame generation
+  model_name: "stabilityai/stable-video-diffusion-img2vid-xt"
+  torch_dtype: "float16"
+  guidance_scale: 7.5
+  num_inference_steps: 25
+  device: "cuda"

@@ -1,0 +1,62 @@
+You are a physics reasoning expert. Your task is to predict the TRAJECTORY of the scene over the next {num_steps} frames.
+
+## Current Scene Graph (frame {t})
+{scene_graph_json}
+
+## Available Physics Rule Database
+### Universal Physics Rules
+{universal_rules}
+
+### Scene-Specific Rules (induced from video observations)
+{scene_specific_rules}
+
+## Detected Immediate Physical Events
+{immediate_events}
+
+## Your Task
+Predict the scene state for frames {t_start} through {t_end} (total {num_steps} steps).
+
+**Step 1**: Select relevant rules and reason about the overall trajectory.
+**Step 2**: For EACH future frame, compute the updated positions and states.
+
+CRITICAL RULES for position updates:
+- Moving objects MUST change position at EACH step. A ball "moving right" must shift its x-position progressively (e.g. left → center_left → center → center_right → right).
+- Use these position labels in order: far_left, left, center_left, center, center_right, right, far_right (for x-axis); far_top, top, middle, bottom, far_bottom (for y-axis).
+- Stationary objects keep the same position.
+- After a collision, objects change velocity_direction and state accordingly.
+
+## Output Format
+Return a JSON object with this structure:
+{{
+  "reasoning": {{
+    "selected_rules": [...],
+    "trajectory_plan": "Describe the expected trajectory of each object across all {num_steps} steps..."
+  }},
+  "trajectory": [
+    {{
+      "frame_id": {t_start},
+      "nodes": [
+        {{
+          "id": "ball_red",
+          "position": {{"x": "center_left", "y": "middle"}},
+          "velocity_direction": "right",
+          "state": "moving",
+          "attributes": {{...}}
+        }}
+      ],
+      "edges": [...],
+      "environment": {{...}},
+      "text_description": "concise description of this frame's state"
+    }},
+    {{
+      "frame_id": {t_next_example},
+      "nodes": [...],
+      "edges": [...],
+      "environment": {{...}},
+      "text_description": "..."
+    }}
+  ]
+}}
+
+The "trajectory" array must contain exactly {num_steps} scene graph objects, one per future frame.
+Each node's position MUST reflect the cumulative movement up to that frame.
